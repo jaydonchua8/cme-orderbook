@@ -49,7 +49,7 @@ val generateSbe by tasks.registering(JavaExec::class) {
     systemProperty("sbe.target.language", "Java")
     systemProperty("sbe.validation.stop.on.error", "true")
     systemProperty("sbe.validation.warnings.fatal", "false")
-    systemProperty("sbe.java.generate.interfaces", "false")
+    systemProperty("sbe.java.generate.interfaces", "true")
     systemProperty("sbe.generate.precedence.checks", "false")
     args(sbeSchema.asFile.absolutePath)
     doFirst { delete(sbeOutput) }
