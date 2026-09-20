@@ -142,6 +142,32 @@ public final class Md {
         w.end(m);
     }
 
+    /** A snapshot of {@code book} exactly as it stands, i.e. what the exchange would publish. */
+    public static void writeSnapshotOf(final PacketWriter w, final com.cme.orderbook.book.InstrumentBook book,
+                                       final long lastMsgSeqNumProcessed, final long totNumReports) {
+        final java.util.List<SnapEntry> entries = new java.util.ArrayList<>();
+        addSide(entries, MDEntryType.Bid, book.bids());
+        addSide(entries, MDEntryType.Offer, book.offers());
+        addSide(entries, MDEntryType.ImpliedBid, book.impliedBids());
+        addSide(entries, MDEntryType.ImpliedOffer, book.impliedOffers());
+        writeSnapshot(w, book.securityId(), lastMsgSeqNumProcessed, totNumReports, book.rptSeq(),
+            entries.toArray(new SnapEntry[0]));
+    }
+
+    private static void addSide(final java.util.List<SnapEntry> out, final MDEntryType type, final com.cme.orderbook.book.BookSide side) {
+        for (int lvl = 1; lvl <= side.size(); lvl++) {
+            out.add(new SnapEntry(type, lvl, side.price(lvl), side.qty(lvl), side.orders(lvl)));
+        }
+    }
+
+    public static byte[] snapshotOf(final long seq, final com.cme.orderbook.book.InstrumentBook book,
+                                    final long lastMsgSeqNumProcessed, final long totNumReports) {
+        final PacketWriter w = new PacketWriter();
+        w.begin(seq, 0);
+        writeSnapshotOf(w, book, lastMsgSeqNumProcessed, totNumReports);
+        return w.finish();
+    }
+
     public static byte[] channelReset(final long seq, final long transactTime) {
         final PacketWriter w = new PacketWriter();
         w.begin(seq, transactTime);

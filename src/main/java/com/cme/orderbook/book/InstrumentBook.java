@@ -12,6 +12,10 @@ public final class InstrumentBook {
     private final BookSide impliedOffers;
     private long rptSeq;
     private long lastTransactTime;
+    private long snapshotSeq = NO_SNAPSHOT;
+
+    /** Value of {@link #snapshotSeq()} when no snapshot has been accepted in the current recovery. */
+    public static final long NO_SNAPSHOT = -1;
 
     InstrumentBook(final int securityId, final int depth, final int impliedDepth) {
         this.securityId = securityId;
@@ -62,6 +66,18 @@ public final class InstrumentBook {
         lastTransactTime = value;
     }
 
+    /**
+     * Recovery bookkeeping: LastMsgSeqNumProcessed of the snapshot this book was last rebuilt
+     * from, or {@link #NO_SNAPSHOT}. Owned by the channel's recovery logic.
+     */
+    public long snapshotSeq() {
+        return snapshotSeq;
+    }
+
+    public void snapshotSeq(final long value) {
+        snapshotSeq = value;
+    }
+
     void clear() {
         bids.clear();
         offers.clear();
@@ -74,6 +90,7 @@ public final class InstrumentBook {
         clear();
         rptSeq = 0;
         lastTransactTime = 0;
+        snapshotSeq = NO_SNAPSHOT;
     }
 
     @Override

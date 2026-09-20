@@ -90,6 +90,6 @@ class DecodeAllocationTest {
 
         assertEquals(0L, bytes, "bytes allocated across " + measured + " packet decodes");
         assertTrue(handler.checksum != 0);
-        assertEquals(24L * (50_000 + 2L * measured), handler.entries, "every entry of every message was visited");
+        assertEquals(24L * (50_000 + 3L * measured), handler.entries, "every entry of every message was visited");
     }
 }
