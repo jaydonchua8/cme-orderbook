@@ -73,10 +73,14 @@ tasks.test {
 
 jmh {
     jmhVersion.set("1.37")
+    includeTests.set(true) // benchmarks build packets with the test kit's encoders
     warmupIterations.set(3)
+    warmup.set("2s")
     iterations.set(5)
+    timeOnIteration.set("2s")
     fork.set(1)
     profilers.set(listOf("gc"))
     resultFormat.set("TEXT")
-    jvmArgs.set(agronaJvmArgs)
+    resultsFile.set(layout.buildDirectory.file("results/jmh/results.txt"))
+    jvmArgs.set(agronaJvmArgs + listOf("-Xms1g", "-Xmx1g"))
 }
